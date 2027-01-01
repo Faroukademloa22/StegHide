@@ -182,7 +182,43 @@ struct ContentView: View {
                     clear: vm.clearSource,
                     onDropURL: { vm.selectSource($0) }
                 )
-                passwordFields(showRepeat: false, note: vm.t.passwordNoteExtract)
+                if vm.extractMissingSignature {
+                    HStack(spacing: 8) {
+                        Image(systemName: "magnifyingglass")
+                            .foregroundColor(Brand.action)
+                        Text(vm.signatureHint ?? vm.t.extractHint)
+                            .font(.system(size: 11))
+                            .foregroundColor(.secondary)
+                        Spacer()
+                        Button(vm.t.openInAnalyze) {
+                            vm.openSourceInAnalyze()
+                        }
+                        .controlSize(.small)
+                    }
+                    .padding(.top, -6)
+                }
+                Toggle(isOn: $vm.useNoPassword) {
+                    Text(vm.t.noPasswordToggleExtract)
+                        .font(.system(size: 13, weight: .semibold))
+                }
+                .onChange(of: vm.useNoPassword) { isOn in
+                    if isOn { vm.clearPasswords() }
+                }
+                if vm.useNoPassword {
+                    HStack(alignment: .top, spacing: 8) {
+                        Image(systemName: "info.circle.fill")
+                            .foregroundColor(Brand.action)
+                        Text(vm.t.noPasswordWarningExtract)
+                            .font(.system(size: 11))
+                            .foregroundColor(.secondary)
+                    }
+                    .padding(10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Brand.action.opacity(0.08))
+                    .cornerRadius(8)
+                } else {
+                    passwordFields(showRepeat: false, note: vm.t.passwordNoteExtract)
+                }
 
             case .analyze:
                 filePickerField(
@@ -388,6 +424,13 @@ struct ReportView: View {
                     .font(.system(size: 15, weight: .bold))
                 riskBadge(report.riskLevel)
                 Spacer()
+                if report.findings.contains(where: { $0.category == "Encrypted Attachment" }) {
+                    Button {
+                        vm.openAnalyzedInExtract()
+                    } label: {
+                        Label(vm.t.openInExtract, systemImage: "lock.open")
+                    }
+                }
                 Button {
                     vm.exportReport()
                 } label: {

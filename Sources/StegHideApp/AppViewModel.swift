@@ -122,6 +122,32 @@ final class AppViewModel: ObservableObject {
         return !SGUIJPG1.isJPEG(at: url)
     }
 
+    var extractHasSignature: Bool {
+        guard activeTab == .extract, let url = sourceURL else { return false }
+        return SGUIJPG1.hasSignature(at: url)
+    }
+
+    var extractMissingSignature: Bool {
+        guard activeTab == .extract, let url = sourceURL else { return false }
+        return !SGUIJPG1.hasSignature(at: url)
+    }
+
+    func openSourceInAnalyze() {
+        guard let url = sourceURL else { return }
+        activeTab = .analyze
+        analyzeURL = url
+        analysisReport = nil
+        runAnalyze()
+    }
+
+    func openAnalyzedInExtract() {
+        guard let url = analyzeURL else { return }
+        activeTab = .extract
+        sourceURL = url
+        clearPasswords()
+        updateSignatureHint()
+    }
+
     // MARK: - Open Panels
 
     func browseSource() {
@@ -261,7 +287,7 @@ final class AppViewModel: ObservableObject {
             return
         }
 
-        let capturedPassword = password
+        let capturedPassword = useNoPassword ? "" : password
         isBusy = true
         say(t.decrypting, error: false)
 

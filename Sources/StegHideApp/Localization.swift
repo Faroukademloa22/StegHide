@@ -39,7 +39,7 @@ struct L10n {
 
     // Labels
     var coverImageLabel: String { lang == .en ? "Cover photo" : "Foto de portada" }
-    var sourceExtractLabel: String { lang == .en ? "JPG copy with hidden file" : "Copia JPG con el archivo oculto" }
+    var sourceExtractLabel: String { lang == .en ? "File to extract from" : "Archivo para extraer" }
     var payloadLabel: String { lang == .en ? "File to hide" : "Archivo a ocultar" }
     var clearButton: String { lang == .en ? "Clear" : "Quitar" }
     var showPassword: String { lang == .en ? "Show password" : "Mostrar contraseña" }
@@ -49,7 +49,9 @@ struct L10n {
             ? "Non-JPG image selected — a high-quality JPG copy will be created automatically so Windows SteghideGUI can also open it."
             : "Imagen no JPG seleccionada: se creará automáticamente una copia JPG de alta calidad compatible con Windows SteghideGUI."
     }
-    var analyzeFileLabel: String { lang == .en ? "File to inspect" : "Archivo para analizar" }
+    var analyzeFileLabel: String { lang == .en ? "File to analyze" : "Archivo para analizar" }
+    var openInExtract: String { lang == .en ? "Open in Extract" : "Abrir en Extraer" }
+    var openInAnalyze: String { lang == .en ? "Inspect in Analyze" : "Inspeccionar en Analizar" }
     var chooseButton: String { lang == .en ? "Choose…" : "Elegir…" }
     var dropHint: String { lang == .en ? "Drag & drop a file here or click Choose…" : "Arrastra un archivo aquí o pulsa Elegir…" }
     var passwordLabel: String { lang == .en ? "Password" : "Contraseña" }
@@ -71,6 +73,14 @@ struct L10n {
         lang == .en
             ? "No password mode keeps the SGUIJPG1 integrity wrapper (compatible with Windows SteghideGUI blank-password extract), but anyone with StegHide can recover the hidden file."
             : "El modo sin contraseña conserva la envoltura e integridad SGUIJPG1 (compatible con Windows SteghideGUI dejando la contraseña vacía), pero cualquiera con StegHide podrá recuperar el archivo."
+    }
+    var noPasswordToggleExtract: String {
+        lang == .en ? "Hidden without a password" : "Ocultado sin contraseña"
+    }
+    var noPasswordWarningExtract: String {
+        lang == .en
+            ? "Extracting using an empty password (matches files hidden without a password on Mac or Windows)."
+            : "Se extraerá con contraseña vacía (compatible con archivos ocultados sin contraseña en Mac o Windows)."
     }
 
     // Primary buttons
