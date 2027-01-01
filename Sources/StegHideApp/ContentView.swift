@@ -133,6 +133,16 @@ struct ContentView: View {
                     browse: vm.browseSource,
                     onDropURL: { vm.selectSource($0) }
                 )
+                if vm.coverNeedsConversion {
+                    HStack(spacing: 6) {
+                        Image(systemName: "arrow.triangle.2.circlepath")
+                            .foregroundColor(Brand.action)
+                        Text(vm.t.convertingCoverNote)
+                            .font(.system(size: 11))
+                            .foregroundColor(.secondary)
+                    }
+                    .padding(.top, -8)
+                }
                 filePickerField(
                     label: vm.t.payloadLabel,
                     url: vm.payloadURL,

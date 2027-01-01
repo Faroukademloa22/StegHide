@@ -1,4 +1,6 @@
 import XCTest
+import CoreGraphics
+import ImageIO
 @testable import StegHideCore
 
 final class SGUIJPG1Tests: XCTestCase {
@@ -117,6 +119,41 @@ final class SGUIJPG1Tests: XCTestCase {
         try makeMinimalJPEG(at: cover)
         XCTAssertFalse(SGUIJPG1.hasSignature(at: cover))
         XCTAssertNil(try SGUIJPG1.read(sourceURL: cover, outputURL: extracted, password: "AnyPassword123"))
+    }
+
+    func testConvertNonJPEGImageToJPEGAndRoundTrip() throws {
+        let pngURL = tempDir.appendingPathComponent("cover.png")
+        let jpgURL = tempDir.appendingPathComponent("converted.jpg")
+        let payload = tempDir.appendingPathComponent("doc.txt")
+        let carrier = tempDir.appendingPathComponent("carrier.jpg")
+        let out = tempDir.appendingPathComponent("out.txt")
+
+        // Create a real 32x32 RGBA PNG via CoreGraphics
+        let ctx = CGContext(
+            data: nil,
+            width: 32,
+            height: 32,
+            bitsPerComponent: 8,
+            bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        )!
+        ctx.setFillColor(CGColor(red: 0.1, green: 0.7, blue: 0.6, alpha: 0.8))
+        ctx.fill(CGRect(x: 4, y: 4, width: 24, height: 24))
+        let img = ctx.makeImage()!
+        let dest = CGImageDestinationCreateWithURL(pngURL as CFURL, "public.png" as CFString, 1, nil)!
+        CGImageDestinationAddImage(dest, img, nil)
+        XCTAssertTrue(CGImageDestinationFinalize(dest))
+        XCTAssertFalse(SGUIJPG1.isJPEG(at: pngURL))
+
+        try SGUIJPG1.convertImageToJPEG(sourceURL: pngURL, destinationURL: jpgURL)
+        XCTAssertTrue(SGUIJPG1.isJPEG(at: jpgURL))
+
+        try Data("from non-jpg cover".utf8).write(to: payload)
+        try SGUIJPG1.save(coverJPEGURL: jpgURL, payloadURL: payload, outputURL: carrier, password: "ConvertPassword123")
+        let name = try SGUIJPG1.read(sourceURL: carrier, outputURL: out, password: "ConvertPassword123")
+        XCTAssertEqual(name, "doc.txt")
+        XCTAssertEqual(try Data(contentsOf: out), Data("from non-jpg cover".utf8))
     }
 }
 

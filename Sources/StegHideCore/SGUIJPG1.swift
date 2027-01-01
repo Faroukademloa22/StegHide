@@ -2,6 +2,9 @@ import Foundation
 import CommonCrypto
 import CryptoKit
 import Security
+import CoreGraphics
+import ImageIO
+import UniformTypeIdentifiers
 
 /// Exact Swift implementation of the Windows SteghideGUI 1.4 `SGUIJPG1` encrypted JPG attachment format.
 ///
@@ -96,6 +99,87 @@ public enum SGUIJPG1 {
             return (start, cipherLen, size)
         } catch {
             return nil
+        }
+    }
+
+    /// Returns true if the file starts with JPEG SOI magic bytes (`FF D8`).
+    public static func isJPEG(at url: URL) -> Bool {
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return false }
+        defer { try? handle.close() }
+        guard let header = try? handle.read(upToCount: 2), header.count == 2 else { return false }
+        return header[0] == 0xFF && header[1] == 0xD8
+    }
+
+    /// Converts any macOS-supported image (PNG, HEIC, WebP, GIF, TIFF, BMP, etc.) into a high-quality JPEG copy.
+    /// Flattens alpha transparency onto white so transparent PNG/WebP images don't turn black.
+    /// Respects EXIF orientation so rotated phone photos stay upright.
+    public static func convertImageToJPEG(sourceURL: URL, destinationURL: URL, quality: CGFloat = 0.95) throws {
+        guard let src = CGImageSourceCreateWithURL(sourceURL as CFURL, nil) else {
+            throw FormatError.invalidJPEG
+        }
+        let maxDim: Int = {
+            if let props = CGImageSourceCopyPropertiesAtIndex(src, 0, nil) as? [CFString: Any] {
+                let w = props[kCGImagePropertyPixelWidth] as? Int ?? 0
+                let h = props[kCGImagePropertyPixelHeight] as? Int ?? 0
+                let m = max(w, h)
+                if m > 0 { return m }
+            }
+            return 8192
+        }()
+
+        let thumbOptions: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxDim
+        ]
+        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(src, 0, thumbOptions as CFDictionary)
+                ?? CGImageSourceCreateImageAtIndex(src, 0, nil) else {
+            throw FormatError.invalidJPEG
+        }
+
+        // Flatten alpha channel onto white if image has transparency
+        let finalImage: CGImage
+        let alpha = cgImage.alphaInfo
+        let hasAlpha = (alpha == .first || alpha == .last || alpha == .premultipliedFirst || alpha == .premultipliedLast)
+        if hasAlpha {
+            let colorSpace = CGColorSpaceCreateDeviceRGB()
+            guard let ctx = CGContext(
+                data: nil,
+                width: cgImage.width,
+                height: cgImage.height,
+                bitsPerComponent: 8,
+                bytesPerRow: 0,
+                space: colorSpace,
+                bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+            ) else {
+                throw FormatError.cryptoFailure("Could not allocate RGB context for image conversion.")
+            }
+            ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+            ctx.fill(CGRect(x: 0, y: 0, width: cgImage.width, height: cgImage.height))
+            ctx.draw(cgImage, in: CGRect(x: 0, y: 0, width: cgImage.width, height: cgImage.height))
+            guard let flattened = ctx.makeImage() else {
+                throw FormatError.cryptoFailure("Could not flatten transparent image.")
+            }
+            finalImage = flattened
+        } else {
+            finalImage = cgImage
+        }
+
+        guard let dest = CGImageDestinationCreateWithURL(
+            destinationURL as CFURL,
+            UTType.jpeg.identifier as CFString,
+            1,
+            nil
+        ) else {
+            throw FormatError.ioFailure("Could not create temporary JPEG destination.")
+        }
+        let destOptions: [CFString: Any] = [
+            kCGImageDestinationLossyCompressionQuality: quality
+        ]
+        CGImageDestinationAddImage(dest, finalImage, destOptions as CFDictionary)
+        guard CGImageDestinationFinalize(dest) else {
+            throw FormatError.ioFailure("Failed to encode converted image as JPEG.")
         }
     }
 

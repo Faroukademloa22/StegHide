@@ -96,6 +96,11 @@ final class AppViewModel: ObservableObject {
         }
     }
 
+    var coverNeedsConversion: Bool {
+        guard activeTab == .hide, let url = sourceURL else { return false }
+        return !SGUIJPG1.isJPEG(at: url)
+    }
+
     // MARK: - Open Panels
 
     func browseSource() {
@@ -103,7 +108,9 @@ final class AppViewModel: ObservableObject {
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
         panel.canChooseFiles = true
-        panel.allowedContentTypes = [.jpeg]
+        if activeTab == .hide {
+            panel.allowedContentTypes = [.image]
+        }
         if panel.runModal() == .OK, let url = panel.url {
             selectSource(url)
         }
@@ -135,11 +142,6 @@ final class AppViewModel: ObservableObject {
         guard !isBusy else { return }
         guard let src = sourceURL, let data = payloadURL else {
             say(t.selectFilesErr, error: true)
-            return
-        }
-        let ext = src.pathExtension.lowercased()
-        guard ext == "jpg" || ext == "jpeg" || ext == "jpe" else {
-            say(t.jpgOnlyErr, error: true)
             return
         }
         if src.standardizedFileURL == data.standardizedFileURL {
@@ -176,20 +178,33 @@ final class AppViewModel: ObservableObject {
                 let dir = try BinaryUtils.makeTempDirectory()
                 tempDir = dir
                 let tempOutput = dir.appendingPathComponent("result")
+                let needsConvert = !SGUIJPG1.isJPEG(at: src)
 
                 let suggestedName = try await Task.detached(priority: .userInitiated) {
-                    try SGUIJPG1.save(
-                        coverJPEGURL: src,
+                    let effectiveCover: URL
+                    if needsConvert {
+                        let converted = dir.appendingPathComponent("cover_converted.jpg")
+                        try SGUIJPG1.convertImageToJPEG(sourceURL: src, destinationURL: converted, quality: 0.95)
+                        effectiveCover = converted
+                    } else {
+                        effectiveCover = src
+                    }
+                    _ = try SGUIJPG1.save(
+                        coverJPEGURL: effectiveCover,
                         payloadURL: data,
                         outputURL: tempOutput,
                         password: capturedPassword
                     )
+                    let base = src.deletingPathExtension().lastPathComponent
+                    let outExt = needsConvert ? "jpg" : (src.pathExtension.isEmpty ? "jpg" : src.pathExtension)
+                    return "\(base)_adjunto.\(outExt)"
                 }.value
 
+                let saveExt = needsConvert ? "jpg" : (src.pathExtension.isEmpty ? "jpg" : src.pathExtension)
                 guard let destination = promptSave(
                     suggestedName: suggestedName,
                     initialDirectory: src.deletingLastPathComponent(),
-                    allowedExtension: src.pathExtension.isEmpty ? "jpg" : src.pathExtension
+                    allowedExtension: saveExt
                 ) else {
                     say(t.cancelled, error: false)
                     return

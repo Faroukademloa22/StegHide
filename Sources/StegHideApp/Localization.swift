@@ -23,8 +23,8 @@ struct L10n {
     // Hints
     var hideHint: String {
         lang == .en
-            ? "Creates a new JPG copy containing your encrypted file. The original photo is never modified."
-            : "Crea una copia del JPG con tu archivo cifrado en su interior. La foto original se conserva intacta."
+            ? "Choose any photo format as the cover and any file to hide. Non-JPG covers are automatically converted into a JPG copy (keeping Windows compatibility) while leaving the original untouched."
+            : "Elige cualquier formato de foto como portada y cualquier archivo para ocultar. Las portadas que no son JPG se convierten automáticamente a una copia JPG (compatible con Windows) sin modificar el original."
     }
     var extractHint: String {
         lang == .en
@@ -38,9 +38,14 @@ struct L10n {
     }
 
     // Labels
-    var coverImageLabel: String { lang == .en ? "Cover JPG image" : "Imagen JPG de portada" }
+    var coverImageLabel: String { lang == .en ? "Cover image (any photo format)" : "Imagen de portada (cualquier formato)" }
     var sourceExtractLabel: String { lang == .en ? "JPG copy with hidden file" : "Copia JPG con el archivo oculto" }
-    var payloadLabel: String { lang == .en ? "File to hide" : "Archivo que quieres ocultar" }
+    var payloadLabel: String { lang == .en ? "File to hide (any file format)" : "Archivo que quieres ocultar (cualquier formato)" }
+    var convertingCoverNote: String {
+        lang == .en
+            ? "Non-JPG image selected — a high-quality JPG copy will be created automatically so Windows SteghideGUI can also open it."
+            : "Imagen no JPG seleccionada: se creará automáticamente una copia JPG de alta calidad compatible con Windows SteghideGUI."
+    }
     var analyzeFileLabel: String { lang == .en ? "File to inspect" : "Archivo para analizar" }
     var chooseButton: String { lang == .en ? "Choose…" : "Elegir…" }
     var dropHint: String { lang == .en ? "Drag & drop a file here or click Choose…" : "Arrastra un archivo aquí o pulsa Elegir…" }
@@ -87,7 +92,7 @@ struct L10n {
     var sameFileErr: String { lang == .en ? "Choose a secret file different from the cover image." : "Elige un archivo distinto de la portada." }
     var passwordMismatchErr: String { lang == .en ? "Passwords do not match." : "Las contraseñas no coinciden." }
     var passwordEmptyErr: String { lang == .en ? "Please enter a password." : "Escribe una contraseña." }
-    var jpgOnlyErr: String { lang == .en ? "Encrypted attachment mode requires a valid JPG/JPEG cover image." : "El modo adjunto cifrado requiere una portada JPG/JPEG válida." }
+    var jpgOnlyErr: String { lang == .en ? "The selected cover could not be read as a supported image format." : "No se pudo leer la portada como un formato de imagen compatible." }
     var noSignatureErr: String { lang == .en ? "No SGUIJPG1 encrypted attachment signature was found in this file." : "No se encontró la firma de adjunto cifrado SGUIJPG1 en este archivo." }
     var overwriteAlert: String {
         lang == .en
