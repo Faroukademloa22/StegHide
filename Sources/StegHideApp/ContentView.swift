@@ -131,6 +131,7 @@ struct ContentView: View {
                     label: vm.t.coverImageLabel,
                     url: vm.sourceURL,
                     browse: vm.browseSource,
+                    clear: vm.clearSource,
                     onDropURL: { vm.selectSource($0) }
                 )
                 if vm.coverNeedsConversion {
@@ -147,6 +148,7 @@ struct ContentView: View {
                     label: vm.t.payloadLabel,
                     url: vm.payloadURL,
                     browse: vm.browsePayload,
+                    clear: vm.clearPayload,
                     onDropURL: { vm.selectPayload($0) }
                 )
                 Toggle(isOn: $vm.useNoPassword) {
@@ -177,6 +179,7 @@ struct ContentView: View {
                     label: vm.t.sourceExtractLabel,
                     url: vm.sourceURL,
                     browse: vm.browseSource,
+                    clear: vm.clearSource,
                     onDropURL: { vm.selectSource($0) }
                 )
                 passwordFields(showRepeat: false, note: vm.t.passwordNoteExtract)
@@ -186,6 +189,7 @@ struct ContentView: View {
                     label: vm.t.analyzeFileLabel,
                     url: vm.analyzeURL,
                     browse: vm.browseAnalyzeFile,
+                    clear: vm.clearAnalyzeFile,
                     onDropURL: { vm.selectAnalyzeFile($0) }
                 )
             }
@@ -204,6 +208,7 @@ struct ContentView: View {
         label: String,
         url: URL?,
         browse: @escaping () -> Void,
+        clear: @escaping () -> Void,
         onDropURL: @escaping (URL) -> Void
     ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -219,6 +224,16 @@ struct ContentView: View {
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Spacer()
+                    if url != nil {
+                        Button(action: clear) {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.system(size: 14))
+                                .foregroundColor(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                        .help(vm.t.clearButton)
+                        .accessibilityLabel(vm.t.clearButton)
+                    }
                 }
                 .padding(.horizontal, 10)
                 .frame(height: 36)

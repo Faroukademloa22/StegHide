@@ -69,6 +69,26 @@ final class AppViewModel: ObservableObject {
         statusIsError = false
     }
 
+    func clearSource() {
+        sourceURL = nil
+        signatureHint = nil
+        statusMessage = ""
+        statusIsError = false
+    }
+
+    func clearPayload() {
+        payloadURL = nil
+        statusMessage = ""
+        statusIsError = false
+    }
+
+    func clearAnalyzeFile() {
+        analyzeURL = nil
+        analysisReport = nil
+        statusMessage = ""
+        statusIsError = false
+    }
+
     /// Handles files opened from Finder ("Open With" or double-click).
     func handleIncomingFile(_ url: URL) {
         guard FileManager.default.fileExists(atPath: url.path) else { return }

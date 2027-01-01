@@ -38,9 +38,10 @@ struct L10n {
     }
 
     // Labels
-    var coverImageLabel: String { lang == .en ? "Cover image (any photo format)" : "Imagen de portada (cualquier formato)" }
+    var coverImageLabel: String { lang == .en ? "Cover photo" : "Foto de portada" }
     var sourceExtractLabel: String { lang == .en ? "JPG copy with hidden file" : "Copia JPG con el archivo oculto" }
-    var payloadLabel: String { lang == .en ? "File to hide (any file format)" : "Archivo que quieres ocultar (cualquier formato)" }
+    var payloadLabel: String { lang == .en ? "File to hide" : "Archivo a ocultar" }
+    var clearButton: String { lang == .en ? "Clear" : "Quitar" }
     var convertingCoverNote: String {
         lang == .en
             ? "Non-JPG image selected — a high-quality JPG copy will be created automatically so Windows SteghideGUI can also open it."
