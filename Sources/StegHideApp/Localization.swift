@@ -119,7 +119,7 @@ struct L10n {
             : "Contraseña incorrecta, requerida o el archivo ha sido modificado."
     }
     var jpgOnlyErr: String { lang == .en ? "The selected cover could not be read as a supported image format." : "No se pudo leer la portada como un formato de imagen compatible." }
-    var noSignatureErr: String { lang == .en ? "No SGUIJPG1 encrypted attachment signature was found in this file." : "No se encontró la firma de adjunto cifrado SGUIJPG1 en este archivo." }
+    var noSignatureErr: String { lang == .en ? "No hidden file found" : "No se encontró ningún archivo oculto" }
     var overwriteAlert: String {
         lang == .en
             ? "Choose a new filename. Existing files are never overwritten."
