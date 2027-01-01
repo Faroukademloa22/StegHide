@@ -259,17 +259,21 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(vm.t.passwordLabel)
                         .font(.system(size: 13, weight: .semibold))
-                    SecureField("", text: $vm.password)
-                        .textFieldStyle(.roundedBorder)
-                        .controlSize(.large)
+                    RevealablePasswordField(
+                        text: $vm.password,
+                        showLabel: vm.t.showPassword,
+                        hideLabel: vm.t.hidePassword
+                    )
                 }
                 if showRepeat {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(vm.t.repeatPasswordLabel)
                             .font(.system(size: 13, weight: .semibold))
-                        SecureField("", text: $vm.repeatPassword)
-                            .textFieldStyle(.roundedBorder)
-                            .controlSize(.large)
+                        RevealablePasswordField(
+                            text: $vm.repeatPassword,
+                            showLabel: vm.t.showPassword,
+                            hideLabel: vm.t.hidePassword
+                        )
                     }
                 }
             }
@@ -521,5 +525,48 @@ struct ReportView: View {
         case .high: return .red
         case .confirmed: return .purple
         }
+    }
+}
+
+// MARK: - Revealable Password Field
+
+private struct RevealablePasswordField: View {
+    @Binding var text: String
+    let showLabel: String
+    let hideLabel: String
+    @State private var isRevealed: Bool = false
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Group {
+                if isRevealed {
+                    TextField("", text: $text)
+                } else {
+                    SecureField("", text: $text)
+                }
+            }
+            .textFieldStyle(.plain)
+            .font(.system(size: 13))
+
+            Button {
+                isRevealed.toggle()
+            } label: {
+                Image(systemName: isRevealed ? "eye.slash" : "eye")
+                    .font(.system(size: 13))
+                    .foregroundColor(.secondary)
+                    .frame(width: 22, height: 22)
+            }
+            .buttonStyle(.plain)
+            .help(isRevealed ? hideLabel : showLabel)
+            .accessibilityLabel(isRevealed ? hideLabel : showLabel)
+        }
+        .padding(.horizontal, 10)
+        .frame(height: 36)
+        .background(Color(nsColor: .textBackgroundColor))
+        .cornerRadius(7)
+        .overlay(
+            RoundedRectangle(cornerRadius: 7)
+                .stroke(Color.secondary.opacity(0.3), lineWidth: 1)
+        )
     }
 }

@@ -42,6 +42,8 @@ struct L10n {
     var sourceExtractLabel: String { lang == .en ? "JPG copy with hidden file" : "Copia JPG con el archivo oculto" }
     var payloadLabel: String { lang == .en ? "File to hide" : "Archivo a ocultar" }
     var clearButton: String { lang == .en ? "Clear" : "Quitar" }
+    var showPassword: String { lang == .en ? "Show password" : "Mostrar contraseña" }
+    var hidePassword: String { lang == .en ? "Hide password" : "Ocultar contraseña" }
     var convertingCoverNote: String {
         lang == .en
             ? "Non-JPG image selected — a high-quality JPG copy will be created automatically so Windows SteghideGUI can also open it."
