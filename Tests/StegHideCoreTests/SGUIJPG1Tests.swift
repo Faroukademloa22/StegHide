@@ -155,6 +155,27 @@ final class SGUIJPG1Tests: XCTestCase {
         XCTAssertEqual(name, "doc.txt")
         XCTAssertEqual(try Data(contentsOf: out), Data("from non-jpg cover".utf8))
     }
+
+    func testPasswordlessRoundTripWhenExplicitlyAllowed() throws {
+        let cover = tempDir.appendingPathComponent("cover.jpg")
+        let payload = tempDir.appendingPathComponent("open_secret.txt")
+        let carrier = tempDir.appendingPathComponent("carrier.jpg")
+        let out = tempDir.appendingPathComponent("out.txt")
+
+        try makeMinimalJPEG(at: cover)
+        let bytes = Data("Hidden without a password!".utf8)
+        try bytes.write(to: payload)
+
+        // Default call must still reject empty password
+        XCTAssertThrowsError(try SGUIJPG1.save(coverJPEGURL: cover, payloadURL: payload, outputURL: carrier, password: ""))
+
+        // Explicit allowEmptyPassword succeeds and extracts with blank password
+        try SGUIJPG1.save(coverJPEGURL: cover, payloadURL: payload, outputURL: carrier, password: "", allowEmptyPassword: true)
+        XCTAssertTrue(SGUIJPG1.hasSignature(at: carrier))
+        let name = try SGUIJPG1.read(sourceURL: carrier, outputURL: out, password: "")
+        XCTAssertEqual(name, "open_secret.txt")
+        XCTAssertEqual(try Data(contentsOf: out), bytes)
+    }
 }
 
 private extension String {

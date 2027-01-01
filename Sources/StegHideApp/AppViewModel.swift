@@ -22,6 +22,7 @@ final class AppViewModel: ObservableObject {
 
     @Published var password: String = ""
     @Published var repeatPassword: String = ""
+    @Published var useNoPassword: Bool = false
 
     @Published var isBusy: Bool = false
     @Published var statusMessage: String = ""
@@ -148,20 +149,23 @@ final class AppViewModel: ObservableObject {
             say(t.sameFileErr, error: true)
             return
         }
-        if password.count < SGUIJPG1.minimumPasswordLength {
-            say(SGUIJPG1.FormatError.invalidPasswordLength.localizedDescription, error: true)
-            return
-        }
-        if password != repeatPassword {
-            say(t.passwordMismatchErr, error: true)
-            return
-        }
-        if !BinaryUtils.validatePasswordASCII(password) {
-            say(SGUIJPG1.FormatError.invalidPasswordCharacters.localizedDescription, error: true)
-            return
+        if !useNoPassword {
+            if password.count < SGUIJPG1.minimumPasswordLength {
+                say(SGUIJPG1.FormatError.invalidPasswordLength.localizedDescription, error: true)
+                return
+            }
+            if password != repeatPassword {
+                say(t.passwordMismatchErr, error: true)
+                return
+            }
+            if !BinaryUtils.validatePasswordASCII(password) {
+                say(SGUIJPG1.FormatError.invalidPasswordCharacters.localizedDescription, error: true)
+                return
+            }
         }
 
-        let capturedPassword = password
+        let capturedPassword = useNoPassword ? "" : password
+        let allowEmpty = useNoPassword
         isBusy = true
         say(t.encrypting, error: false)
 
@@ -193,7 +197,8 @@ final class AppViewModel: ObservableObject {
                         coverJPEGURL: effectiveCover,
                         payloadURL: data,
                         outputURL: tempOutput,
-                        password: capturedPassword
+                        password: capturedPassword,
+                        allowEmptyPassword: allowEmpty
                     )
                     let base = src.deletingPathExtension().lastPathComponent
                     let outExt = needsConvert ? "jpg" : (src.pathExtension.isEmpty ? "jpg" : src.pathExtension)
@@ -229,10 +234,6 @@ final class AppViewModel: ObservableObject {
         guard !isBusy else { return }
         guard let src = sourceURL else {
             say(t.selectFilesErr, error: true)
-            return
-        }
-        guard !password.isEmpty else {
-            say(t.passwordEmptyErr, error: true)
             return
         }
         guard SGUIJPG1.hasSignature(at: src) else {
@@ -284,6 +285,8 @@ final class AppViewModel: ObservableObject {
                 clearPasswords()
                 let successText = (language == .en ? "Extracted file saved to: " : "Archivo extraído guardado en: ") + destination.lastPathComponent
                 say(successText, error: false)
+            } catch SGUIJPG1.FormatError.wrongPasswordOrModified where capturedPassword.isEmpty {
+                say(t.passwordRequiredForExtractErr, error: true)
             } catch {
                 say(error.localizedDescription, error: true)
             }

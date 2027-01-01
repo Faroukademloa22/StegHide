@@ -149,7 +149,28 @@ struct ContentView: View {
                     browse: vm.browsePayload,
                     onDropURL: { vm.selectPayload($0) }
                 )
-                passwordFields(showRepeat: true, note: vm.t.passwordNoteHide)
+                Toggle(isOn: $vm.useNoPassword) {
+                    Text(vm.t.noPasswordToggle)
+                        .font(.system(size: 13, weight: .semibold))
+                }
+                .onChange(of: vm.useNoPassword) { isOn in
+                    if isOn { vm.clearPasswords() }
+                }
+                if vm.useNoPassword {
+                    HStack(alignment: .top, spacing: 8) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundColor(.orange)
+                        Text(vm.t.noPasswordWarning)
+                            .font(.system(size: 11))
+                            .foregroundColor(.secondary)
+                    }
+                    .padding(10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.orange.opacity(0.1))
+                    .cornerRadius(8)
+                } else {
+                    passwordFields(showRepeat: true, note: vm.t.passwordNoteHide)
+                }
 
             case .extract:
                 filePickerField(

@@ -58,8 +58,16 @@ struct L10n {
     }
     var passwordNoteExtract: String {
         lang == .en
-            ? "Enter the exact password used when hiding the file."
-            : "Escribe la contraseña exacta usada al ocultar el archivo."
+            ? "Enter the exact password used when hiding the file, or leave blank if hidden without a password."
+            : "Escribe la contraseña exacta usada al ocultar el archivo, o déjalo vacío si se ocultó sin contraseña."
+    }
+    var noPasswordToggle: String {
+        lang == .en ? "Hide without a password" : "Ocultar sin contraseña"
+    }
+    var noPasswordWarning: String {
+        lang == .en
+            ? "No password mode keeps the SGUIJPG1 integrity wrapper (compatible with Windows SteghideGUI blank-password extract), but anyone with StegHide can recover the hidden file."
+            : "El modo sin contraseña conserva la envoltura e integridad SGUIJPG1 (compatible con Windows SteghideGUI dejando la contraseña vacía), pero cualquiera con StegHide podrá recuperar el archivo."
     }
 
     // Primary buttons
@@ -92,6 +100,11 @@ struct L10n {
     var sameFileErr: String { lang == .en ? "Choose a secret file different from the cover image." : "Elige un archivo distinto de la portada." }
     var passwordMismatchErr: String { lang == .en ? "Passwords do not match." : "Las contraseñas no coinciden." }
     var passwordEmptyErr: String { lang == .en ? "Please enter a password." : "Escribe una contraseña." }
+    var passwordRequiredForExtractErr: String {
+        lang == .en
+            ? "Incorrect password, missing password, or the file has been modified."
+            : "Contraseña incorrecta, requerida o el archivo ha sido modificado."
+    }
     var jpgOnlyErr: String { lang == .en ? "The selected cover could not be read as a supported image format." : "No se pudo leer la portada como un formato de imagen compatible." }
     var noSignatureErr: String { lang == .en ? "No SGUIJPG1 encrypted attachment signature was found in this file." : "No se encontró la firma de adjunto cifrado SGUIJPG1 en este archivo." }
     var overwriteAlert: String {

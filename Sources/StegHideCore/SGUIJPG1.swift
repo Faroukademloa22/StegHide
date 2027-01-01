@@ -184,19 +184,29 @@ public enum SGUIJPG1 {
     }
 
     /// Encrypts `payloadURL` and appends it to a copy of `coverJPEGURL`, writing to `outputURL`.
+    /// When `allowEmptyPassword` is `true` and `password` is `""`, the payload is still wrapped in the exact
+    /// `SGUIJPG1` container with HMAC integrity (compatible with Windows SteghideGUI extract with a blank password),
+    /// though anyone using StegHide can extract it without a secret.
     /// Returns the suggested output filename (e.g., `photo_adjunto.jpg`).
     @discardableResult
     public static func save(
         coverJPEGURL: URL,
         payloadURL: URL,
         outputURL: URL,
-        password: String
+        password: String,
+        allowEmptyPassword: Bool = false
     ) throws -> String {
-        guard password.count >= minimumPasswordLength else {
-            throw FormatError.invalidPasswordLength
-        }
-        guard BinaryUtils.validatePasswordASCII(password) else {
-            throw FormatError.invalidPasswordCharacters
+        if password.isEmpty {
+            guard allowEmptyPassword else {
+                throw FormatError.invalidPasswordLength
+            }
+        } else {
+            guard password.count >= minimumPasswordLength else {
+                throw FormatError.invalidPasswordLength
+            }
+            guard BinaryUtils.validatePasswordASCII(password) else {
+                throw FormatError.invalidPasswordCharacters
+            }
         }
 
         let coverReader = try FileHandle(forReadingFrom: coverJPEGURL)
